@@ -83,7 +83,7 @@ Scope narrows the debate:
 
 **`/waffles:ask [topic | file]`** collects the open items in the recent conversation (unanswered questions, options without a pick, flagged assumptions, TBDs in the spec being discussed) and asks you about them, up to 4 independent questions at a time.
 
-Each question carries enough context to answer without scrolling back, 2 or 3 options with a recommendation and its rationale, and a final **Defer for further discussion** option. Every option has a preview, so you can press `n` to add a note. On Defer, the note sets the direction for the discussion.
+Each question carries enough context to answer without scrolling back, 2 or 3 options with a recommendation and its rationale, and a final **Defer for further discussion** option. To add a note, type on an option to answer in your own words. On Defer, the note sets the direction for the discussion.
 
 Answers are written where the work lives: the spec, plan, or doc being discussed, or a backlog item's clarifications. With only code in play, the summary is the record. The skill ends with a summary of what was decided and what is still open, then starts the discussions your Defer notes asked for, and resumes any task that was waiting on the answers. Claude also uses it when you ask to go through the open questions.
 

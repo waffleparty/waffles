@@ -41,12 +41,14 @@ them. Then write:
   its label. Each `description` says what will be true after the option is chosen, then its
   trade-off; the recommended option's description also gives the rationale. Then always, last:
   **Defer for further discussion**, description "Leave this open and discuss it after the
-  questions. Add a note to set the direction."
-- **Preview on every option, including Defer.** A preview is what makes the note field available.
-  Use it for supplemental context: a code or config snippet, a spec excerpt as it would read, or
-  a short example. A preview that states an effect or a state is a full sentence: the object, and
-  what is true of it. Never a label and 1 word (`protection: held`). For Defer, the preview
-  states the item's current state that way.
+  questions. Type on this option to set the direction."
+- **Full sentences.** A description that states an effect or a state is a full sentence: the
+  object, and what is true of it. Never a label and 1 word (`protection: held`). Supplemental
+  context, such as a code or config snippet, a spec excerpt as it would read, or a short example,
+  goes in the question text.
+
+A note is what the user types on an option to answer in their own words (on Claude Code, they
+type on the option itself).
 
 Order the questions so that ones whose answers change other questions come first.
 
@@ -60,8 +62,8 @@ call. Put questions in the same call only when they're independent; a question w
 later call, rewritten in light of that answer. Drop questions an answer made moot.
 
 After each call, record its answers (step 4) before the next call. Keep, for each question: the
-choice, the user's note if any, and whether it was deferred. A typed "Other" answer is a decision
-like any other.
+choice, the user's note if any, and whether it was deferred. An answer typed in the user's own
+words is a decision like any other.
 
 If the user dismisses the dialog, stop asking. Answers already given stay recorded; go to step 5
 with the rest listed as open.

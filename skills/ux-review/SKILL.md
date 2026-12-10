@@ -121,15 +121,16 @@ the run directory, `run.json`, and this:
 
 ## 4. Areas
 
-Ask the user multiple-choice questions (`AskUserQuestion` on Claude Code), giving
-each option a preview that lists the areas and their surfaces:
+First list in chat each partition's areas and their surfaces, so the user can
+compare them. Then ask the user multiple-choice questions (`AskUserQuestion` on
+Claude Code), each option's description naming its areas:
 
 1. **Partition:** the proposed areas (recommended), the alternative, or "by
    page section" (one area per tab or panel).
 2. **Areas to review now** (multiSelect): every area in the partition, with the
    planner's suggested cut as the recommendation when the scope is broad.
 
-The user may answer with their own grouping in the notes; follow it. Write the result
+The user may type their own grouping on an option instead; follow it. Write the result
 to `areas.json` as `"confirmed": [...]`.
 
 ## 5. Gather
