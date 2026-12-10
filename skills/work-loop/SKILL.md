@@ -119,9 +119,9 @@ Each pass:
      `escalated`, then `stale`, then interactive items in recommended order.
      Label `[review]`, `[escalated]`, `[stale]` or `[interactive]` + title;
      description is the summary (for `escalated`, the question). Put your
-     recommendation first with ` (Recommended)`. Each `[review]` option's
-     preview is its review links block (see Review links), minus the dev
-     URLs — servers start only once the user picks the item. When 2 or more
+     recommendation first with ` (Recommended)`. Before asking, print each
+     `[review]` item's review links block in chat (see Review links), minus
+     the dev URLs — servers start only once the user picks the item. When 2 or more
      `[review]` items change a UI (their `Pages:` line names pages), add the
      option `[review] UI items together`, described with their titles (see
      Reviewing several UI items).
@@ -273,7 +273,7 @@ Set the item `status: active` and work it with the user. Read its
   links block in chat, then ask with the question tool:
   **Merge** ("Merge the pull request"), **Revise** ("Tell me what to
   change"), **Drop** ("Close the pull request and delete the clone and the
-  item"). Every option's preview is the review links block. On Revise, make the
+  item"). On Revise, make the
   changes in the clone, commit and push them, rebuild the block, and ask again.
   On Merge, merge (see Merging a pull request). On Drop, close the pull request
   with `gh pr close <number>`, remove the clone (see Merging a pull request,
@@ -281,8 +281,8 @@ Set the item `status: active` and work it with the user. Read its
 
 ### Review links
 
-Every question that asks the user to look at, approve, or merge a change carries a
-links block so they can cmd+click (ctrl+click) straight to it from the prompt:
+Before every question that asks the user to look at, approve, or merge a change,
+print a links block in chat so they can cmd+click (ctrl+click) straight to it:
 
 ```
 Dev:   http://localhost:5174/settings/billing

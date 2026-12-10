@@ -25,7 +25,7 @@ this order, before any other work.
    | Include them (Recommended) | They go into the run's branch. The squash merge puts them on the default branch together with the run's changes. |
    | Leave them out | The run still opens its pull request, does not merge it, and leaves the merge to you as a step in the plan outline. |
 
-   Give each option a `preview` that states its outcome in full sentences. A
+   Each option's description states its outcome in full sentences. A
    waffles hook ends the question after 60 seconds. "Include them", no answer
    ("No answer in 60 seconds"), a dismissed dialog, and a question that the
    hooks refuse all mean: include them. When no repo has such commits, ask
