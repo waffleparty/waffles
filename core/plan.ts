@@ -29,6 +29,7 @@ import {
   endAgent,
   findStep,
   focusStep,
+  isAltering,
   markRunning,
   moveGoalInto,
   moveStep,
@@ -572,7 +573,8 @@ async function apply($: Host, raw: Record<string, unknown>): Promise<string> {
     }
   } else {
     result = operate(before, input, now)
-    if (result.changes.length) await saveGoal($, active, result.goal, root.outline)
+    // A step that already was as the call asked leaves the file as it is.
+    if (result.changes.some(isAltering)) await saveGoal($, active, result.goal, root.outline)
   }
 
   const isDone = result.goal.status === 'done'

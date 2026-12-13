@@ -714,6 +714,20 @@ test('drop closes a step as dropped', async ($, on) => {
   expect(parseGoal(disk.files.get(file('ship-oauth-login'))!, 'x').steps[1]?.state).toBe('dropped')
 })
 
+test('a step closed again the same way writes nothing, and other IDs of the call still close', async ($, on) => {
+  const { disk } = world(on)
+  await call($, OAUTH)
+  await call($, { op: 'add', parent: '1', titles: ['Draft', 'Review'] })
+  await call($, { op: 'done', ids: ['1.1'] })
+  const saved = disk.files.get(file('ship-oauth-login'))
+
+  expect(await call($, { op: 'done', ids: ['1.1'] })).toEqual({ result: '✔ 1.1 Draft (already done)\n\nPath: 1 Spec' })
+  expect(disk.files.get(file('ship-oauth-login'))).toBe(saved)
+
+  expect(await call($, { op: 'done', ids: ['1.1', '1.2'] })).toEqual({ result: '✔ 1.1 Draft (already done)\n✔ 1.2 Review\n\nPath: 1 Spec' })
+  expect(await call($, { op: 'drop', ids: ['1.2'] })).toEqual({ deny: "Can't mark 1.2 dropped: it is already done." })
+})
+
 test('rename retitles a step', async ($, on) => {
   const { disk, state } = world(on)
   on('prompt.submit', ($, e) => ({ text: e.text }))

@@ -224,8 +224,13 @@ export type Change =
   | { type: 'running'; id: string; title: string }
   | { type: 'review'; id: string; title: string }
   | { type: 'goal-done'; title: string }
+  // The step already was as the call asked: the call changed nothing there, and is not refused for it.
+  | { type: 'already'; id: string; title: string; is: 'done' | 'dropped' | 'deferred' | 'titled' }
 
 export type Result = { goal: Goal; changes: Change[] }
+
+/** A change that alters the goal: every change but `already`, which says the step already matched. */
+export const isAltering = (change: Change) => change.type !== 'already'
 
 const CLOSED: readonly Stored[] = ['done', 'dropped', 'deferred']
 const isClosed = (step: Step) => CLOSED.includes(step.state)
@@ -425,7 +430,20 @@ export function focusStep(goal: Goal, id: string, now: string): Result {
   return { goal: next, changes }
 }
 
+/**
+ * Closes a step. A step already closed in the same state (and, for deferred, to the same backlog item)
+ * changes nothing: the result says so, and the call is not refused. A step closed another way is refused.
+ */
 function close(goal: Goal, id: string, state: 'done' | 'dropped' | 'deferred', backlog: string | undefined, cascade: boolean, now: string): Result {
+  const found = need(goal, id)
+  if (isClosed(found)) {
+    if (found.state === state && found.backlog === backlog) {
+      return { goal: structuredClone(goal), changes: [{ type: 'already', id: found.id, title: found.title, is: state }] }
+    }
+    const was = found.state === 'deferred' ? `deferred to ${found.backlog}` : found.state
+    const want = state === 'deferred' ? `defer ${found.id} to ${backlog}` : `mark ${found.id} ${state}`
+    throw new PlanError(`Can't ${want}: it is already ${was}.`)
+  }
   const next = copy(goal, now)
   const step = needOpen(next, id)
   const open = subtree(step).slice(1).filter(isOpen)
@@ -488,8 +506,10 @@ export function deferStep(goal: Goal, id: string, backlog: string, cascade: bool
   return close(goal, id, 'deferred', backlog, cascade, now)
 }
 
-/** Renames a step. */
+/** Renames a step. A step that already has the title changes nothing, and the result says so. */
 export function renameStep(goal: Goal, id: string, title: string, now: string): Result {
+  const found = need(goal, id)
+  if (found.title === title) return { goal: structuredClone(goal), changes: [{ type: 'already', id: found.id, title, is: 'titled' }] }
   const next = copy(goal, now)
   const step = need(next, id)
   step.title = title
@@ -625,6 +645,10 @@ export function describe(change: Change): string {
       return `◐ ${change.id} ${change.title} (subagent finished: review its report)`
     case 'goal-done':
       return `✔ goal done: ${change.title}`
+    case 'already':
+      return change.is === 'titled'
+        ? `${change.id} ${change.title} (already has this title)`
+        : `${SHOWN[change.is]} ${change.id} ${change.title} (already ${change.is})`
   }
 }
 

@@ -69,6 +69,7 @@ You do not maintain the plan outline. Claude changes the tree only through the `
 - Several steps can be in progress at once: the main thread's, and one for each background subagent. Claude starts a background Agent call's description with the step's ID and a colon (`8.1: Merge the API fixes`), and the plugin marks that step while the subagent works. Focus moving on does not park it. When the subagent finishes, the step shows `◐` until Claude reads the report and closes the step, or focuses it to take the work over. A goal continued or resumed later ends the marks of subagents that no longer run.
 - Closing a step makes its parent the current step. A parent never closes by itself. When a step has parked work under it, focus resumes where that work stopped.
 - Closing a step that has open children is refused, unless you ask to close the whole subtree.
+- A change the step already matches is not refused, and it changes nothing. A step that is already done is marked done again, a step that is already dropped is dropped again, a step that is already deferred to the same backlog item is deferred again, and a step is renamed to the title it already has. The result says so for that step, for example `✔ 3.2.1 Fix CORS on dev proxy (already done)`, and the other steps of the same call still change. Closing a step that is already closed another way, such as dropping a done step, is refused, and nothing in that call changes.
 - A step moved under another parent gets a new ID. Its old ID still works as an alias.
 
 ### Steer by ID
