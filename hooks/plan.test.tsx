@@ -89,6 +89,9 @@ test('the plan tool is registered with its schema in the prompt', async ($, on) 
         properties: expect.objectContaining({
           op: expect.objectContaining({ enum: ['goal', 'add', 'focus', 'done', 'drop', 'defer', 'move', 'rename', 'show'] }),
           focus: expect.objectContaining({ type: 'boolean' }),
+          title: expect.objectContaining({ type: 'string', maxLength: 120 }),
+          titles: expect.objectContaining({ items: { type: 'string', maxLength: 120 } }),
+          steps: expect.objectContaining({ items: expect.objectContaining({ properties: expect.objectContaining({ title: { type: 'string', maxLength: 120 } }) }) }),
         }),
       }),
     }),
@@ -408,6 +411,24 @@ test('a title with a line break is refused before anything is written', async ($
 
   expect(await call($, { op: 'goal', title: 'Ship\n- [x] 9 Fake' })).toEqual({ deny: 'A title can\'t hold a line break: "Ship\\n- [x] 9 Fake"' })
   expect(disk.writes).toEqual([])
+})
+
+test('a title longer than 120 characters is refused before anything is written, counted in code points', async ($, on) => {
+  const { disk } = world(on)
+  const long = 'x'.repeat(121)
+  const refusal = { deny: `A title holds at most 120 characters; this one has 121: "${long}"` }
+
+  expect(await call($, { op: 'goal', title: long })).toEqual(refusal)
+  expect(await call($, { op: 'goal', title: 'Ship', steps: [{ title: long }] })).toEqual(refusal)
+  expect(disk.writes).toEqual([])
+
+  // 120 waffle emoji are 240 UTF-16 units but 120 code points, as JSON Schema's maxLength counts them.
+  const waffles = '🧇'.repeat(120)
+  expect(await call($, { op: 'goal', title: 'Ship', steps: [{ title: waffles }] })).toEqual(
+    expect.objectContaining({ result: expect.stringContaining('new goal: Ship') }),
+  )
+  expect(await call($, { op: 'add', parent: null, titles: ['Fine', long] })).toEqual(refusal)
+  expect(await call($, { op: 'rename', id: '1', title: `${waffles}🧇` })).toEqual({ deny: `A title holds at most 120 characters; this one has 121: "${waffles}🧇"` })
 })
 
 test('a title with <!-- in it is refused before anything is written', async ($, on) => {

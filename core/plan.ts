@@ -44,6 +44,7 @@ import {
   type Kind,
   type Result,
   type Step,
+  TITLE_MAX,
 } from './plan-tree.ts'
 
 /** Opens the result of a call made while the active goal has no file in the shell's repo. */
@@ -79,6 +80,8 @@ const KINDS: readonly Kind[] = ['planned', 'work', 'research']
 
 const ID = { type: 'string', description: 'A step ID, such as 3.2.1.' }
 const KIND = { type: 'string', enum: KINDS, description: 'planned (part of the plan, the default), work (a detour to change something), or research (a detour to research, analyze, or decide, including a question either side asks that takes research).' }
+// A title as the schema gives it: one line, at most TITLE_MAX characters.
+const TITLE = { type: 'string', maxLength: TITLE_MAX }
 const SCHEMA = {
   type: 'object',
   properties: {
@@ -88,16 +91,16 @@ const SCHEMA = {
       description:
         'goal: start a goal (title, steps) or continue an open one (switch); a goal started with no steps gets step 1, titled like the goal. add: add child steps (parent, kind, titles), with focus to make the first new step current. focus: make a step current (id). done, drop: close steps (ids, cascade). defer: close a step moved to the backlog (id, backlog, cascade). move: put a step under another parent (id, to), or move a whole goal under a step of the active goal (fromGoal, to). rename: retitle a step (id, title). show: return the tree (goal) and the other open goals with their slugs.',
     },
-    title: { type: 'string', description: 'goal: the new goal’s title. rename: the new title.' },
+    title: { ...TITLE, description: `goal: the new goal’s title. rename: the new title. One line of at most ${TITLE_MAX} characters.` },
     steps: {
       type: 'array',
-      items: { type: 'object', properties: { title: { type: 'string' }, kind: KIND }, required: ['title'] },
+      items: { type: 'object', properties: { title: TITLE, kind: KIND }, required: ['title'] },
       description: 'goal: the top-level steps to start with.',
     },
     switch: { type: 'string', description: 'goal: the slug of an open goal to continue.' },
     parent: { type: ['string', 'null'], description: 'add: the parent step ID, or null for the top level.' },
     kind: KIND,
-    titles: { type: 'array', items: { type: 'string' }, description: 'add: the new steps’ titles.' },
+    titles: { type: 'array', items: TITLE, description: `add: the new steps’ titles, each one line of at most ${TITLE_MAX} characters.` },
     focus: { type: 'boolean', description: 'add: also make the first new step current, as op "focus" does.' },
     id: ID,
     ids: { type: 'array', items: ID, description: 'done, drop: the steps to close, ranges listed out.' },
@@ -200,11 +203,13 @@ function need<K extends keyof Input>(input: Input, key: K): NonNullable<Input[K]
 }
 
 // A title is one line of the goal file: a line break in it would end the step there, and a `<!--`
-// would read as the step's note.
+// would read as the step's note. It holds at most TITLE_MAX characters.
 function titleOf(title: unknown): string {
   if (typeof title !== 'string' || !title.trim()) throw new PlanError('A title must be text.')
   if (/[\r\n]/.test(title)) throw new PlanError(`A title can't hold a line break: ${JSON.stringify(title)}`)
   if (title.includes('<!--')) throw new PlanError(`A title can't hold "<!--": ${JSON.stringify(title)}`)
+  const length = [...title].length
+  if (length > TITLE_MAX) throw new PlanError(`A title holds at most ${TITLE_MAX} characters; this one has ${length}: ${JSON.stringify(title)}`)
   return title
 }
 

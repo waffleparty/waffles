@@ -32,6 +32,12 @@ const STATE_OF = new Map<string, Stored>(Object.entries(BOX).map(([state, box]) 
 export const MARKER: Record<Kind, string> = { planned: '', research: '? ', work: '⤷ ' }
 const KIND_OF: Record<string, Kind> = { '?': 'research', '⤷': 'work' }
 
+/**
+ * The most characters (Unicode code points, as JSON Schema's maxLength counts them) a goal or step title
+ * holds. The plan tool refuses a longer one; a goal file that already holds one still reads.
+ */
+export const TITLE_MAX = 120
+
 const STEP_LINE = /^( *)- \[([ ~rx>-])\] (\S+) (?:([?⤷]) )?(.*)$/
 // The greedy first group and the body free of `<!--` pick the LAST comment on the line, so a link or title holding `<!--` stays intact.
 const COMMENT = /^(.*) <!-- ((?:(?!<!--).)*) -->$/

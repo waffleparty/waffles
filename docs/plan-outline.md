@@ -32,6 +32,29 @@ The plan document can sit beside the goal files. A Markdown file in the plan out
 
 Outside a git repository, and in a bare repository, the plan outline's store and the locks are in the working directory: `.waffles/plan/` and `.waffles/`, with a `.gitignore` of `*` in `.waffles/`, so a repository made there later does not pick them up. When git does not answer inside a repository (a timeout), the tool refuses the change and writes nothing, so no lock lands in the working tree.
 
+### The goal file
+
+A goal file is Markdown: a front matter block, then one line for each step, indented 2 spaces for each level.
+
+```markdown
+---
+goal: Ship OAuth login
+status: open
+current: 3.2.1
+created: 2026-11-15T10:02:00Z
+updated: 2026-11-15T11:40:12Z
+---
+- [x] 1 Spec
+- [ ] 3 Build
+  - [ ] 3.2 Callback route
+    - [ ] 3.2.1 ⤷ Fix CORS on dev proxy
+- [>] 4 Token storage → .backlog/token-storage.md
+```
+
+The box holds the stored state: ` ` open, `~` parked, `r` waiting for review, `x` done, `-` dropped, `>` deferred. A deferred step ends with ` → ` and its backlog item. A step can end with a note, such as `<!-- parked=…; aliases=3.3 -->`.
+
+A goal or step title is one line of at most 120 characters, counted in Unicode code points, as JSON Schema's `maxLength` counts them. The `plan` tool's input schema declares this limit, and the tool refuses a longer title and writes nothing. A goal file that already holds a longer title still reads. A title cannot hold a line break or `<!--`.
+
 ### The copy on the remote
 
 A push does not carry the git dir, so the plugin keeps a copy of the plan outline's store on the remote for each branch, for another machine, a teammate, or a fresh clone.

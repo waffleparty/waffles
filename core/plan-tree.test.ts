@@ -20,6 +20,7 @@ import {
   serializeGoal,
   shownState,
   slug,
+  TITLE_MAX,
   type Goal,
 } from './plan-tree.ts'
 
@@ -209,6 +210,13 @@ test('a long Unicode title gives a slug of at most 100 bytes, cut between charac
   expect(slug(`${'a'.repeat(99)} 登录`, [])).toBe('a'.repeat(99))
   // A letter and its combining mark stay together.
   expect(slug(`${'a'.repeat(98)}q\u0301`, [])).toBe('a'.repeat(98))
+})
+
+test('a goal file holding a title longer than the tool takes still reads and round-trips', async () => {
+  const text = `${HEAD}- [ ] 1 ${'x'.repeat(TITLE_MAX + 30)}\n`
+
+  expect(parseGoal(text, 'x.md').steps[0]?.title.length).toBe(TITLE_MAX + 30)
+  expect(serializeGoal(parseGoal(text, 'x.md'))).toBe(text)
 })
 
 test('a goal title with a # in it survives a round trip', async () => {
