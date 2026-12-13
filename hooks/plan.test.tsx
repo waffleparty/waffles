@@ -89,6 +89,9 @@ test('the plan tool is registered with its schema in the prompt', async ($, on) 
         properties: expect.objectContaining({
           op: expect.objectContaining({ enum: ['goal', 'add', 'focus', 'done', 'drop', 'defer', 'move', 'rename', 'show'] }),
           focus: expect.objectContaining({ type: 'boolean' }),
+          title: expect.objectContaining({ type: 'string', maxLength: 120 }),
+          titles: expect.objectContaining({ items: { type: 'string', maxLength: 120 } }),
+          steps: expect.objectContaining({ items: expect.objectContaining({ properties: expect.objectContaining({ title: { type: 'string', maxLength: 120 } }) }) }),
         }),
       }),
     }),
@@ -410,6 +413,24 @@ test('a title with a line break is refused before anything is written', async ($
   expect(disk.writes).toEqual([])
 })
 
+test('a title longer than 120 characters is refused before anything is written, counted in code points', async ($, on) => {
+  const { disk } = world(on)
+  const long = 'x'.repeat(121)
+  const refusal = { deny: `A title holds at most 120 characters; this one has 121: "${long}"` }
+
+  expect(await call($, { op: 'goal', title: long })).toEqual(refusal)
+  expect(await call($, { op: 'goal', title: 'Ship', steps: [{ title: long }] })).toEqual(refusal)
+  expect(disk.writes).toEqual([])
+
+  // 120 waffle emoji are 240 UTF-16 units but 120 code points, as JSON Schema's maxLength counts them.
+  const waffles = '🧇'.repeat(120)
+  expect(await call($, { op: 'goal', title: 'Ship', steps: [{ title: waffles }] })).toEqual(
+    expect.objectContaining({ result: expect.stringContaining('new goal: Ship') }),
+  )
+  expect(await call($, { op: 'add', parent: null, titles: ['Fine', long] })).toEqual(refusal)
+  expect(await call($, { op: 'rename', id: '1', title: `${waffles}🧇` })).toEqual({ deny: `A title holds at most 120 characters; this one has 121: "${waffles}🧇"` })
+})
+
 test('a title with <!-- in it is refused before anything is written', async ($, on) => {
   const { disk } = world(on)
 
@@ -712,6 +733,21 @@ test('drop closes a step as dropped', async ($, on) => {
 
   expect(r).toEqual({ result: '✗ 2 Build\n\nPath: 1 Spec' })
   expect(parseGoal(disk.files.get(file('ship-oauth-login'))!, 'x').steps[1]?.state).toBe('dropped')
+})
+
+test('a step closed again the same way writes nothing, and other IDs of the call still close', async ($, on) => {
+  const { disk } = world(on)
+  await call($, OAUTH)
+  await call($, { op: 'add', parent: '1', titles: ['Draft', 'Review'] })
+  await call($, { op: 'done', ids: ['1.1'] })
+  const goalFile = file('ship-oauth-login')
+  const writes = disk.writes.length
+
+  expect(await call($, { op: 'done', ids: ['1.1'] })).toEqual({ result: '✔ 1.1 Draft (already done)\n\nPath: 1 Spec' })
+  expect(disk.writes.slice(writes)).not.toContainEqual(expect.stringContaining(goalFile))
+
+  expect(await call($, { op: 'done', ids: ['1.1', '1.2'] })).toEqual({ result: '✔ 1.1 Draft (already done)\n✔ 1.2 Review\n\nPath: 1 Spec' })
+  expect(await call($, { op: 'drop', ids: ['1.2'] })).toEqual({ deny: "Can't mark 1.2 dropped: it is already done." })
 })
 
 test('rename retitles a step', async ($, on) => {

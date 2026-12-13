@@ -32,6 +32,37 @@ The plan document can sit beside the goal files. A Markdown file in the plan out
 
 Outside a git repository, and in a bare repository, the plan outline's store and the locks are in the working directory: `.waffles/plan/` and `.waffles/`, with a `.gitignore` of `*` in `.waffles/`, so a repository made there later does not pick them up. When git does not answer inside a repository (a timeout), the tool refuses the change and writes nothing, so no lock lands in the working tree.
 
+### The goal file
+
+A goal file is Markdown: a front matter block, then one line for each step, indented 2 spaces for each level.
+
+```markdown
+---
+goal: Ship OAuth login
+status: open
+current: 3.2.1
+created: 2026-11-15T10:02:00Z
+updated: 2026-11-15T11:40:12Z
+---
+- [x] 1 Spec
+- [ ] 3 Build
+  - [ ] 3.2 Callback route
+    - [ ] 3.2.1 ⤷ Fix CORS on dev proxy
+- [>] 4 Token storage → .backlog/token-storage.md
+```
+
+| Part | Values |
+| --- | --- |
+| `status` | `open`, or `done` once every top-level step is closed |
+| `current` | The ID of the step where work resumes, or `null` for a done goal |
+| `created`, `updated` | ISO 8601 times |
+| The box, `[ ]` | The stored state: ` ` open, `~` parked, `r` waiting for review, `x` done, `-` dropped, `>` deferred |
+| The kind mark, after the ID | None for a planned step, `⤷ ` for a work detour, `? ` for a research detour |
+| The backlog link | A deferred step ends with ` → ` and its backlog item |
+| The note | A step can end with `<!-- … -->`, which holds `key=value` pairs separated by `; `: `parked=<time>` (when it was parked), `agent=<id>` (the background subagent that works on it), and `aliases=<ids>` (its old IDs, separated by commas) |
+
+A goal or step title is one line of at most 120 characters, counted in Unicode code points, as JSON Schema's `maxLength` counts them. The `plan` tool's input schema declares this limit, and the tool refuses a longer title and writes nothing. A goal file that already holds a longer title still reads. A title cannot hold a line break or `<!--`.
+
 ### The copy on the remote
 
 A push does not carry the git dir, so the plugin keeps a copy of the plan outline's store on the remote for each branch, for another machine, a teammate, or a fresh clone.
@@ -69,6 +100,7 @@ You do not maintain the plan outline. Claude changes the tree only through the `
 - Several steps can be in progress at once: the main thread's, and one for each background subagent. Claude starts a background Agent call's description with the step's ID and a colon (`8.1: Merge the API fixes`), and the plugin marks that step while the subagent works. Focus moving on does not park it. When the subagent finishes, the step shows `◐` until Claude reads the report and closes the step, or focuses it to take the work over. A goal continued or resumed later ends the marks of subagents that no longer run.
 - Closing a step makes its parent the current step. A parent never closes by itself. When a step has parked work under it, focus resumes where that work stopped.
 - Closing a step that has open children is refused, unless you ask to close the whole subtree.
+- A change the step already matches is not refused, and it changes nothing. A step that is already done is marked done again, a step that is already dropped is dropped again, a step that is already deferred to the same backlog item is deferred again, and a step is renamed to the title it already has. The result says so for that step, for example `✔ 3.2.1 Fix CORS on dev proxy (already done)`, and the other steps of the same call still change. Closing a step that is already closed another way, such as dropping a done step, is refused, and nothing in that call changes.
 - A step moved under another parent gets a new ID. Its old ID still works as an alias.
 
 ### Steer by ID

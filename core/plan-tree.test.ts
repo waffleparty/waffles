@@ -20,6 +20,7 @@ import {
   serializeGoal,
   shownState,
   slug,
+  TITLE_MAX,
   type Goal,
 } from './plan-tree.ts'
 
@@ -211,6 +212,13 @@ test('a long Unicode title gives a slug of at most 100 bytes, cut between charac
   expect(slug(`${'a'.repeat(98)}q\u0301`, [])).toBe('a'.repeat(98))
 })
 
+test('a goal file holding a title longer than the tool takes still reads and round-trips', async () => {
+  const text = `${HEAD}- [ ] 1 ${'x'.repeat(TITLE_MAX + 30)}\n`
+
+  expect(parseGoal(text, 'x.md').steps[0]?.title.length).toBe(TITLE_MAX + 30)
+  expect(serializeGoal(parseGoal(text, 'x.md'))).toBe(text)
+})
+
 test('a goal title with a # in it survives a round trip', async () => {
   const text = HEAD.replace('goal: G', 'goal: Fix bug #12 # now')
   const goal = parseGoal(text, 'x.md')
@@ -400,8 +408,54 @@ test('rule 6: a multi-ID close that ends the goal shows no back', async () => {
 test('a missing or closed ID is refused by name', async () => {
   expect(() => focusStep(tree(), '3.9', T)).toThrow('No step 3.9 in "Ship OAuth login"')
   expect(() => focusStep(tree(), '1', T)).toThrow('1 is closed')
-  expect(() => closeSteps(tree(), ['1'], 'done', false, T)).toThrow('1 is closed')
   expect(() => renameStep(tree(), '9', 'x', T)).toThrow('No step 9 in "Ship OAuth login"')
+})
+
+test('closing a step that is already closed the same way changes nothing and is not refused', async () => {
+  const goal = tree()
+  const { goal: same, changes } = closeSteps(goal, ['1'], 'done', false, LATER)
+
+  expect(same).toEqual(goal)
+  expect(same).not.toBe(goal)
+  expect(changes.map(describe)).toEqual(['✔ 1 Spec (already done)'])
+  expect(closeSteps(goal, ['5'], 'dropped', false, LATER).changes.map(describe)).toEqual(['✗ 5 Refactor config loader (already dropped)'])
+})
+
+test('a multi-ID close skips the steps already closed that way and closes the rest', async () => {
+  const { goal, changes } = closeSteps(tree(), ['3.1', '3.3', '3.3'], 'done', false, T)
+
+  expect(at(goal, '3.3').state).toBe('done')
+  expect(changes.map(describe)).toEqual(['✔ 3.1 Provider config (already done)', '✔ 3.3 Token storage', '✔ 3.3 Token storage (already done)'])
+})
+
+test('the goal-done row comes after the rows of steps already closed', async () => {
+  const goal = closeSteps(tree(), ['3'], 'done', true, T).goal
+  const { changes } = closeSteps(goal, ['4', '5'], 'dropped', false, T)
+
+  expect(changes.map(describe)).toEqual(['✗ 4 Ship', '✗ 5 Refactor config loader (already dropped)', '✔ goal done: Ship OAuth login'])
+})
+
+test('a step already closed is matched by an alias too, and named by its own ID', async () => {
+  const goal = moveStep(tree(), '1', '4', T).goal
+  expect(closeSteps(goal, ['1'], 'done', false, T).changes.map(describe)).toEqual(['✔ 4.1 Spec (already done)'])
+})
+
+test('closing a step that is closed another way is refused, and names how it is closed', async () => {
+  expect(() => closeSteps(tree(), ['1'], 'dropped', false, T)).toThrow("Can't mark 1 dropped: it is already done.")
+  expect(() => deferStep(tree(), '1', '.backlog/spec.md', false, T)).toThrow("Can't defer 1 to .backlog/spec.md: it is already done.")
+  // Nothing closes when one ID of the call is refused.
+  expect(() => closeSteps(tree(), ['3.3', '5'], 'done', false, T)).toThrow("Can't mark 5 done: it is already dropped.")
+})
+
+test('deferring a step again to the same backlog item changes nothing; to another one is refused', async () => {
+  const deferred = deferStep(tree(), '3.3', '.backlog/token.md', false, T).goal
+
+  const again = deferStep(deferred, '3.3', '.backlog/token.md', false, LATER)
+  expect(again.goal).toEqual(deferred)
+  expect(again.changes.map(describe)).toEqual(['↗ 3.3 Token storage (already deferred)'])
+  expect(() => deferStep(deferred, '3.3', '.backlog/other.md', false, LATER)).toThrow(
+    "Can't defer 3.3 to .backlog/other.md: it is already deferred to .backlog/token.md.",
+  )
 })
 
 test('focus on the current step changes nothing and returns a copy', async () => {
@@ -457,6 +511,14 @@ test('rename changes the title', async () => {
 
   expect(at(goal, '3.3').title).toBe('Token store')
   expect(changes.map(describe)).toEqual(['renamed 3.3 to Token store'])
+})
+
+test('renaming a step to the title it has changes nothing and says so', async () => {
+  const goal = tree()
+  const { goal: same, changes } = renameStep(goal, '3.3', 'Token storage', LATER)
+
+  expect(same).toEqual(goal)
+  expect(changes.map(describe)).toEqual(['3.3 Token storage (already has this title)'])
 })
 
 test('describe covers the goal, parked, and moved rows', async () => {
