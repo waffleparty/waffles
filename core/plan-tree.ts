@@ -502,7 +502,9 @@ export function closeSteps(goal: Goal, ids: readonly string[], state: 'done' | '
   // When the goal ended, none does: there is no step to go back to.
   const moved = changes.filter((c) => c.type === 'closed' && c.back !== null)
   for (const c of current.current === null ? moved : moved.slice(0, -1)) if (c.type === 'closed') Object.assign(c, { back: null, wasParked: false })
-  return { goal: current === goal ? copy(goal, now) : current, changes }
+  // The goal-done row comes last, after the rows of steps the call found already closed.
+  const ordered = [...changes.filter(c => c.type !== 'goal-done'), ...changes.filter(c => c.type === 'goal-done')]
+  return { goal: current === goal ? copy(goal, now) : current, changes: ordered }
 }
 
 /** Closes a step as deferred, linking the backlog item it moved to. */

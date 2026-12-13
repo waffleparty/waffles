@@ -428,6 +428,13 @@ test('a multi-ID close skips the steps already closed that way and closes the re
   expect(changes.map(describe)).toEqual(['✔ 3.1 Provider config (already done)', '✔ 3.3 Token storage', '✔ 3.3 Token storage (already done)'])
 })
 
+test('the goal-done row comes after the rows of steps already closed', async () => {
+  const goal = closeSteps(tree(), ['3'], 'done', true, T).goal
+  const { changes } = closeSteps(goal, ['4', '5'], 'dropped', false, T)
+
+  expect(changes.map(describe)).toEqual(['✗ 4 Ship', '✗ 5 Refactor config loader (already dropped)', '✔ goal done: Ship OAuth login'])
+})
+
 test('a step already closed is matched by an alias too, and named by its own ID', async () => {
   const goal = moveStep(tree(), '1', '4', T).goal
   expect(closeSteps(goal, ['1'], 'done', false, T).changes.map(describe)).toEqual(['✔ 4.1 Spec (already done)'])

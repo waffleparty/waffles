@@ -740,10 +740,11 @@ test('a step closed again the same way writes nothing, and other IDs of the call
   await call($, OAUTH)
   await call($, { op: 'add', parent: '1', titles: ['Draft', 'Review'] })
   await call($, { op: 'done', ids: ['1.1'] })
-  const saved = disk.files.get(file('ship-oauth-login'))
+  const goalFile = file('ship-oauth-login')
+  const writes = disk.writes.length
 
   expect(await call($, { op: 'done', ids: ['1.1'] })).toEqual({ result: '✔ 1.1 Draft (already done)\n\nPath: 1 Spec' })
-  expect(disk.files.get(file('ship-oauth-login'))).toBe(saved)
+  expect(disk.writes.slice(writes)).not.toContainEqual(expect.stringContaining(goalFile))
 
   expect(await call($, { op: 'done', ids: ['1.1', '1.2'] })).toEqual({ result: '✔ 1.1 Draft (already done)\n✔ 1.2 Review\n\nPath: 1 Spec' })
   expect(await call($, { op: 'drop', ids: ['1.2'] })).toEqual({ deny: "Can't mark 1.2 dropped: it is already done." })

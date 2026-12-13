@@ -51,7 +51,15 @@ updated: 2026-11-15T11:40:12Z
 - [>] 4 Token storage → .backlog/token-storage.md
 ```
 
-The box holds the stored state: ` ` open, `~` parked, `r` waiting for review, `x` done, `-` dropped, `>` deferred. A deferred step ends with ` → ` and its backlog item. A step can end with a note, such as `<!-- parked=…; aliases=3.3 -->`.
+| Part | Values |
+| --- | --- |
+| `status` | `open`, or `done` once every top-level step is closed |
+| `current` | The ID of the step where work resumes, or `null` for a done goal |
+| `created`, `updated` | ISO 8601 times |
+| The box, `[ ]` | The stored state: ` ` open, `~` parked, `r` waiting for review, `x` done, `-` dropped, `>` deferred |
+| The kind mark, after the ID | None for a planned step, `⤷ ` for a work detour, `? ` for a research detour |
+| The backlog link | A deferred step ends with ` → ` and its backlog item |
+| The note | A step can end with `<!-- … -->`, which holds `key=value` pairs separated by `; `: `parked=<time>` (when it was parked), `agent=<id>` (the background subagent that works on it), and `aliases=<ids>` (its old IDs, separated by commas) |
 
 A goal or step title is one line of at most 120 characters, counted in Unicode code points, as JSON Schema's `maxLength` counts them. The `plan` tool's input schema declares this limit, and the tool refuses a longer title and writes nothing. A goal file that already holds a longer title still reads. A title cannot hold a line break or `<!--`.
 
