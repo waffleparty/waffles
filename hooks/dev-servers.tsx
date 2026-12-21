@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, RenderInput } from 'claude-code'
 
 import { notStarted } from '../core/commands.ts'
-import { findDevServers, openUrl, POLL_MS, projectRoot } from '../core/dev-servers.ts'
+import { findDevServers, formatDevServers, listDevServers, openUrl, POLL_MS, projectRoot } from '../core/dev-servers.ts'
 import { hostOf } from './host'
 
 // Claude Code itself listens on a port from the project dir; lsof names its
@@ -82,10 +82,14 @@ export function registerDevServers(on: On) {
     )
   })
 
-  // /waffles:dev-server answers from the poll while a server is up; with none, or an app named, the skill runs.
+  // `/waffles:dev-server list` answers with a fresh look at the project's servers, with no model turn. Any
+  // other arguments, or none, run the skill, which finds the apps and asks which to start. Where lsof can't
+  // run, the skill answers `list` itself.
   on('command.run', { command: /(^|:)dev-server$/ }, async ($, e, next) => {
-    const list = await read($, urls)
-    if (list.length === 0 || e.args.trim()) return next(e)
-    return { text: `Dev servers running for this project:\n${list.join('\n')}` }
+    if (e.args.trim().toLowerCase() !== 'list') return next(e)
+    const servers = await projectRoot(hostOf($))
+      .then(root => listDevServers(hostOf($), root, command => SELF.test(command)))
+      .catch(() => null)
+    return servers === null ? next(e) : { text: formatDevServers(servers) }
   })
 }
