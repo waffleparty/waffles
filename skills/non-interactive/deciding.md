@@ -8,7 +8,8 @@ role: on another platform, start the platform's own agent that reads and does
 not edit, on its most capable model where the platform lets you choose one.
 Where the platform has no subagents, make the decision yourself from the same
 goal, options, and evidence. `waffles:decider` names no model:
-pass as `model` the most capable model in the Agent tool's options. When the
+pass as `model` the most capable model the platform's subagents can take (on
+Claude Code, from the Agent tool's options). When the
 spawn fails on the model, try the next most capable, then leave `model` unset
 so the agent uses the session's model; keep its own effort. Without the
 `waffles:*` types, use `general-purpose` with the same model and

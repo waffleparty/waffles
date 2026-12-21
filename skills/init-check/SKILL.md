@@ -41,7 +41,8 @@ base directory says (a `Backlog adapter:` line in `AGENTS.md` or `CLAUDE.md`).
 - **pass**: the skill it names is in this session's list of skills.
 - **fail**, when the skill is not in the list: say "the adapter skill `<name>`
   is not installed". Fix: install the plugin or the project skill that
-  provides it (for a project skill, it must be under `.claude/skills/`), then
+  provides it (for a project skill, it must be in the platform's project skill folder,
+  such as `.claude/skills/` on Claude Code), then
   start a new session.
 - **Affects**: every adapter step. While it fails, `pull`, `raise`, `claim`,
   `ship`, and `note` all fall back to `.backlog/` files.

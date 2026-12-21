@@ -127,7 +127,8 @@ Claude Code), each option's description naming its areas:
 
 1. **Partition:** the proposed areas (recommended), the alternative, or "by
    page section" (one area per tab or panel).
-2. **Areas to review now** (multiSelect): every area in the partition, with the
+2. **Areas to review now** (multiple selection, `multiSelect` on Claude Code):
+   every area in the partition, with the
    planner's suggested cut as the recommendation when the scope is broad.
 
 The user may type their own grouping on an option instead; follow it. Write the result
@@ -407,7 +408,7 @@ If this session isn't watching the artifact, or the comment can't be sent, the
 page tells the user to say "picks submitted" or "regenerate" in chat. Act on
 that the same way.
 
-In auto mode, the classifier declines comment wake-ups unless
+On Claude Code in auto mode, the classifier declines comment wake-ups unless
 `~/.claude/settings.json` allows `ArtifactComments`. The narrower
 `Artifact(action:reply)` only takes effect where a server-side flag is on.
 Without it the comment is still delivered, but no turn starts. In the chat

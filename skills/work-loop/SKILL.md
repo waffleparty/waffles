@@ -110,11 +110,14 @@ Each pass:
    already `running` or the interactive item you're recommending.
 3. Ask the user multiple-choice questions (`AskUserQuestion` on Claude Code,
    which can't preselect, and allows 4 options per question):
-   - **Q1, multiSelect: "Run in background?"** — `new` background items. Label
+   - **Q1, "Run in background?"** (multiple selection, `multiSelect` on Claude
+     Code) — `new` background items. Label
      `[bg] <title>`, description `<summary>`. Append ` (Recommended)` to each one
-     you'd run now, up to the target (see Background agents). A question
-     holds 4 options, so when more than 4 fit, split them across up to 3 questions ("Run in background? (1 of
-     2)"), leaving the fourth for Q2.
+     you'd run now, up to the target (see Background agents). Where the question
+     tool limits the options per question and the questions per call (4 of each
+     on Claude Code), split the items that don't fit in one question across
+     more questions ("Run in background? (1 of 2)"), and keep 1 question of the
+     call for Q2.
    - **Q2, single-select: "Work on now?"** — `review` items first, then
      `escalated`, then `stale`, then interactive items in recommended order.
      Label `[review]`, `[escalated]`, `[stale]` or `[interactive]` + title;
