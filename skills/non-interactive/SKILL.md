@@ -157,7 +157,7 @@ the building.
 
 Route everything else by this table. The `waffles:*` agent types carry their
 own model and effort, so pass neither, except to `waffles:decider`: it names
-no model, so pass its `model` as `deciding.md` says. If they aren't in the Agent tool's list
+no model, so pass its `model` as `deciding.md` says. If they aren't in the platform's list of agent types (the Agent tool's on Claude Code)
 (a cloud session loads this skill but not its plugin), use the fallback.
 
 | Task | Agent type | Fallback |
@@ -167,7 +167,7 @@ no model, so pass its `model` as `deciding.md` says. If they aren't in the Agent
 | Build a fully specified piece | `waffles:implementer` | `general-purpose`, sonnet, medium |
 | Build a piece that needs judgment: an unknown cause, a multi-file refactor, or anything touching auth, security, migrations, money, or concurrency | `waffles:implementer-hard` | `general-purpose`, opus, high |
 | Review finished work | `waffles:reviewer` | `general-purpose`, opus, high |
-| Make a hard decision | `waffles:decider`, with `model` the most capable in the Agent tool's options (see `deciding.md`) | see `deciding.md` |
+| Make a hard decision | `waffles:decider`, with `model` the most capable the platform offers (see `deciding.md`) | see `deciding.md` |
 
 The `waffles:*` agent types are Claude Code agent files, one per role: a test
 runner (`waffles:test-runner`), a builder for specified work

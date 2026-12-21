@@ -8,6 +8,8 @@ A skill's text is the same on every platform, so it names things in a form true 
 | --- | --- |
 | A tool of the plugin | Its core name, such as `builders`, with the note that each platform adds its own prefix (`mcp__waffles__builders`) |
 | The question tool | "ask the user a multiple-choice question (`AskUserQuestion` on Claude Code)" at its first use in a file, then "the question tool" |
+| A question that takes several answers | "multiple selection (`multiSelect` on Claude Code)"; OpenCode's `question` tool calls it `multiple` |
+| A limit of a platform's tool | The limit in plain words, then Claude Code's value as the example: "as many questions per call as the question tool takes (4 on Claude Code)" |
 | Another skill of the plugin | By its name, such as "the waffles backlog skill"; `/waffles:backlog` on Claude Code only where the person types it |
 | A capability only some platforms have | What is needed in plain words, then Claude Code's tool as the example (the Agent tool with `model` and `effort`, SendMessage, Monitor, auto mode), and what to do where the platform lacks it |
 | An agent in `agents/` | Its Claude Code name, such as `waffles:implementer`, with the role it stands for, so another platform starts its own agent for the role |

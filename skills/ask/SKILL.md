@@ -36,7 +36,8 @@ them. Then write:
 - **Question text** that stands alone: what the thing is, what is true today, and why it is
   open (the constraint or finding), then the question, ending in `?`. Use the sentences that
   takes. Name files, functions, or sections concretely.
-- **Header:** a noun label of 12 characters or fewer (`Cache TTL`, `Auth scope`).
+- **Header:** a noun label within the question tool's header limit (12 characters on Claude Code),
+  such as `Cache TTL` or `Auth scope`.
 - **Options:** 2 or 3 real answers, your recommendation first with ` (Recommended)` appended to
   its label. Each `description` says what will be true after the option is chosen, then its
   trade-off; the recommended option's description also gives the rationale. Then always, last:
@@ -57,8 +58,8 @@ Order the questions so that ones whose answers change other questions come first
 Start with one short chat message: how many open items you found and their headers, so the user
 can orient before the dialog opens.
 
-Ask the user multiple-choice questions (`AskUserQuestion` on Claude Code), up to 4 questions per
-call. Put questions in the same call only when they're independent; a question whose options or relevance depend on another's answer goes in a
+Ask the user multiple-choice questions (`AskUserQuestion` on Claude Code), as many questions per
+call as the question tool takes (4 on Claude Code). Put questions in the same call only when they're independent; a question whose options or relevance depend on another's answer goes in a
 later call, rewritten in light of that answer. Drop questions an answer made moot.
 
 After each call, record its answers (step 4) before the next call. Keep, for each question: the

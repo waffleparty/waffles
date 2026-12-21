@@ -188,8 +188,9 @@ the tracker cannot be reached. The queue is the waffles backlog queue tool
 (`backlog_queue`; each platform adds its own prefix to the name, such as
 `mcp__waffles__backlog_queue`). Where that tool is missing, the queue is
 `scripts/backlog-queue.ts` of the waffles plugin
-(`${CLAUDE_PLUGIN_ROOT}/scripts/backlog-queue.ts`, which is
-`<skill-dir>/../../scripts/backlog-queue.ts` from a skill's base directory;
+(`${CLAUDE_PLUGIN_ROOT}/scripts/backlog-queue.ts` on Claude Code; on every
+platform, `<skill-dir>/../../scripts/backlog-queue.ts` from a skill's base
+directory;
 `<queue>` below), with the same commands as the tool's `op`, the item as an
 argument, and the other inputs as flags. It keeps the calls in
 `.backlog/queue.json` of the main checkout, and never calls the tracker
