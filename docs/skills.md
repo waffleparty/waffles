@@ -43,18 +43,26 @@ last commit ─► push ─► gh pr ready
 
 ## Dev server
 
-**`/waffles:dev-server [app]`** starts the current project's dev server as a background task. It takes the command from the repo's docs, then from its task runners, then from the stack's default (`package.json` scripts, `bin/dev`, `manage.py runserver`, `mix phx.server`, `go run`, `cargo run`, `docker compose up`, a static site generator's serve command, and others). If several candidates remain, it asks you.
+**`/waffles:dev-server [list | start] [app …]`** starts the current project's dev servers as background tasks.
 
-- If the server is already running, it reuses it. A running server counts as the project's only if its working directory is the project root or inside it. A sibling worktree or a builder's clone is another project.
+| Command | What it does |
+| --- | --- |
+| `/waffles:dev-server`, or `/waffles:dev-server start` | Finds the project's apps: workspace packages with a server, compose services, `Procfile.dev` entries, and frontend and backend folders. With 1 app, it starts it. With several, it leaves out the ones already running and asks which to start, with checkboxes. |
+| `/waffles:dev-server [start] <app …>` | Starts the named apps, with no question. |
+| `/waffles:dev-server list` | Shows a table of the running servers: each one's folder in the project, URL, and process. On Claude Code the plugin answers it at once, with no model turn. |
+
+For each app, it takes the command from the repo's docs, then from its task runners, then from the stack's default (`package.json` scripts, workspace filters such as `pnpm --filter`, `bin/dev`, `manage.py runserver`, `mix phx.server`, `go run`, `cargo run`, `docker compose up`, a static site generator's serve command, and others). If several commands remain for 1 app, it asks you. It starts backing services first, then backends, then frontends, each on its own port.
+
+- If an app is already running, it reuses it. A running server counts as the project's only if its working directory is the project root or inside it. A sibling worktree or a builder's clone is another project.
 - If dependencies are missing, it installs them from the lockfile without changing it.
 - If the port is taken by something else, it picks a free one.
-- It waits until the server answers, then reports the URL.
+- It waits until each server answers, then reports the URLs in 1 table.
 
 Claude can also run it on its own when you ask to start the app. It needs `lsof` for the ownership check.
 
 ### Dev servers pane
 
-While a dev server runs from the project, the footer shows `⎔ 2`, the count of listening servers whose working directory is inside the project. Pressing it opens a list of their URLs. Pressing a URL, or its number key, opens it in the browser: with `open` on macOS and `xdg-open` on Linux. The plugin finds the servers with `lsof`, and polls every 5 seconds. With a server up, `/waffles:dev-server` with no argument lists the running servers instead of starting one.
+While a dev server runs from the project, the footer shows `⎔ 2`, the count of listening servers whose working directory is inside the project. Pressing it opens a list of their URLs. Pressing a URL, or its number key, opens it in the browser: with `open` on macOS and `xdg-open` on Linux. The plugin finds the servers with `lsof`, and polls every 5 seconds. `/waffles:dev-server list` shows the same servers as a table, with each one's folder and process.
 
 ## Watch CI
 
