@@ -65,7 +65,7 @@ Run a skill as `/waffles:<name>`. Claude also runs some of them on its own when 
 | `/waffles:work-loop` | Build the backlog: background items to builders, the rest with you. Explicit. |
 | `/waffles:non-interactive [task]` | Finish a task while you are away, through pull requests. Explicit. |
 | `/waffles:commit-prep` | Get pending changes ready to commit and hand you a paste-ready commit command. Explicit. |
-| `/waffles:dev-server [app]` | Start the project's dev server as a background task. |
+| `/waffles:dev-server [list \| start] [app …]` | Start the project's dev servers as background tasks, and ask which apps to start when there are several. `list` shows the running ones. |
 | `/waffles:watch-ci [target]` | Watch the CI/CD runs for the work just pushed, and fix failures. |
 | `/waffles:debate [question]` | Argue a decision from several viewpoints and give a verdict. |
 | `/waffles:ask [topic or file]` | Put the open items of the conversation to you as multiple-choice questions. |
